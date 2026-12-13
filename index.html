@@ -85,6 +85,7 @@ figure figcaption{font-size:13.5px;color:var(--graphite);margin-top:8px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mosaic .big{grid-column:1/-1}
+.mosaic > .shot img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center}
 .phones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:560px}
 .phones img{border-radius:14px;border:1px solid var(--rule)}
 
@@ -131,8 +132,8 @@ footer small{display:block;margin-top:28px;color:var(--graphite);font-size:14px}
 }
 @media (max-width:560px){
   .top nav{display:none}
-  .board .canvas{min-height:0;overflow-x:auto}
-  .board svg{min-width:640px;height:auto}
+  .board .canvas{min-height:0}
+  .board svg{height:auto}
   .timeline li{grid-template-columns:1fr;gap:2px}
   .skills{grid-template-columns:1fr}
   .numbers{gap:24px}
@@ -367,15 +368,15 @@ footer small{display:block;margin-top:28px;color:var(--graphite);font-size:14px}
 <script>
 (function(){
   const V=[
-    {id:"t",x:96,y:120,lab:"Grafos topológicos",to:"pesquisa"},
-    {id:"g",x:236,y:196,lab:"Gerador de Grafos",to:"grafos"},
-    {id:"k",x:380,y:96,lab:"Certificados",to:"certificados"},
-    {id:"c",x:392,y:290,lab:"Corretor",to:"corretor"},
-    {id:"a",x:532,y:120,lab:"Apps com IA",to:"apps"},
-    {id:"s",x:648,y:64,lab:"Sobrou",to:"sobrou"},
-    {id:"r",x:548,y:300,lab:"Robótica agrícola",to:"pesquisa"},
-    {id:"j",x:640,y:216,lab:"Resgate UFABC",to:"jogos"},
-    {id:"p",x:652,y:360,lab:"Space Shooter",to:"jogos"}
+    {id:"t",mx:80,my:60,x:96,y:120,lab:"Grafos topológicos",to:"pesquisa"},
+    {id:"g",mx:100,my:190,x:236,y:196,lab:"Gerador de Grafos",to:"grafos"},
+    {id:"k",mx:262,my:120,x:380,y:96,lab:"Certificados",to:"certificados"},
+    {id:"c",mx:160,my:330,x:392,y:290,lab:"Corretor",to:"corretor"},
+    {id:"a",mx:290,my:250,x:532,y:120,lab:"Apps com IA",to:"apps"},
+    {id:"s",mx:300,my:380,x:648,y:64,lab:"Sobrou",to:"sobrou"},
+    {id:"r",mx:100,my:470,x:548,y:300,lab:"Robótica agrícola",to:"pesquisa"},
+    {id:"j",mx:230,my:520,x:640,y:216,lab:"Resgate UFABC",to:"jogos"},
+    {id:"p",mx:296,my:612,x:652,y:360,lab:"Space Shooter",to:"jogos"}
   ];
   const E=[
     ["t","g","a pesquisa pediu a ferramenta"],
@@ -436,7 +437,7 @@ footer small{display:block;margin-top:28px;color:var(--graphite);font-size:14px}
   function tikz(){
     const f=n=>(n/60).toFixed(2);
     let s='<span class="k">\\begin</span>{tikzpicture}[\n  every node/.style={draw, circle,\n    minimum size=10pt, inner sep=0pt}]\n';
-    V.forEach((v,i)=>{s+='  <span class="k">\\node</span> (v'+(i+1)+') at ('+f(v.x)+', '+f(430-v.y)+') {};\n'});
+    V.forEach((v,i)=>{s+='  <span class="k">\\node</span> (v'+(i+1)+') at ('+f(v.x)+', '+f(H-v.y)+') {};\n'});
     E.forEach((e,k)=>{s+='  <span class="k">\\draw</span>'+(B.has(k)?'[orange]':'')+' (v'+(byId[e[0]].i+1)+') -- (v'+(byId[e[1]].i+1)+');\n'});
     s+='<span class="k">\\end</span>{tikzpicture}';
     pre.innerHTML=s;
@@ -445,7 +446,7 @@ footer small{display:block;margin-top:28px;color:var(--graphite);font-size:14px}
   function drag(g,v){
     let on=false,dx=0,dy=0;
     g.addEventListener("pointerdown",ev=>{on=true;g.classList.add("dragging");g.setPointerCapture(ev.pointerId);const p=pt(ev);dx=v.x-p.x;dy=v.y-p.y;hideTip();});
-    g.addEventListener("pointermove",ev=>{if(!on)return;const p=pt(ev);v.x=Math.max(20,Math.min(700,p.x+dx));v.y=Math.max(20,Math.min(390,p.y+dy));render();});
+    g.addEventListener("pointermove",ev=>{if(!on)return;const p=pt(ev);v.x=Math.max(20,Math.min(W-20,p.x+dx));v.y=Math.max(20,Math.min(H-40,p.y+dy));render();});
     const end=()=>{on=false;g.classList.remove("dragging")};
     g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
   }
@@ -453,9 +454,20 @@ footer small{display:block;margin-top:28px;color:var(--graphite);font-size:14px}
   function hideTip(){tip.classList.remove("on")}
 
   // um único momento de animação: os vértices se acomodam ao carregar
+  // dois desenhos: largo (computador) e alto (celular)
+  V.forEach(v=>{v.dx=v.x;v.dy=v.y});
+  const mq=matchMedia("(max-width: 560px)");
+  let W=720,H=430;
+  function layout(){
+    const m=mq.matches; W=m?380:720; H=m?680:430;
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    V.forEach(v=>{v.x=m?v.mx:v.dx; v.y=m?v.my:v.dy});
+  }
+  layout();
+  mq.addEventListener("change",()=>{layout();render()});
   const target=V.map(v=>({x:v.x,y:v.y}));
   if(!reduce){
-    const start=V.map(v=>({x:360+(v.x-360)*0.35,y:215+(v.y-215)*0.35}));
+    const start=V.map(v=>({x:W/2+(v.x-W/2)*0.35,y:H/2+(v.y-H/2)*0.35}));
     const t0=performance.now(),D=900;
     (function step(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),e=1-Math.pow(1-k,3);
       V.forEach((v,i)=>{v.x=start[i].x+(target[i].x-start[i].x)*e; v.y=start[i].y+(target[i].y-start[i].y)*e});
