@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welbert da Silva Freitas Filho</title>
+<meta name="description" content="Projetos de Welbert da Silva Freitas Filho, estudante de Ciência da Computação e Matemática na UFABC: visão computacional, ferramentas web, apps e computação gráfica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=STIX+Two+Text:ital@1&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f7f9; --grid:#e1e5eb; --ink:#1a1e26; --graphite:#5a6271;
+  --blue:#2e55c6; --bridge:#e06a1f; --white:#fff; --rule:#d9dde4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:"Schibsted Grotesk",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+img,video{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.prose{max-width:62ch}
+
+/* topo */
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.top .name{font-weight:700;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:24px;font-size:15px}
+.top nav a{color:var(--graphite);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:48px 0 28px}
+.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;font-weight:800;letter-spacing:-.025em;max-width:14ch}
+.hero .intro{font-size:21px;color:var(--graphite);margin-top:22px;max-width:48ch}
+.status{margin-top:22px;display:flex;gap:12px;align-items:baseline;max-width:62ch}
+.status .pulse{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none;transform:translateY(-1px)}
+.hero .links{margin-top:26px;display:flex;flex-wrap:wrap;gap:20px;font-weight:500}
+
+/* quadro do grafo */
+.board{margin-top:44px;border:1px solid var(--rule);border-radius:10px;background:var(--white);overflow:hidden;display:grid;grid-template-columns:1fr 330px}
+.board .canvas{position:relative;background-color:#fbfcfd;background-image:radial-gradient(var(--grid) 1.2px,transparent 1.2px);background-size:24px 24px;min-height:430px}
+.board svg{width:100%;height:100%;display:block;touch-action:none}
+.edge{stroke:var(--ink);stroke-width:2;cursor:help}
+.edge.bridge{stroke:var(--bridge);stroke-width:2.6}
+.edge-hit{stroke:transparent;stroke-width:16;cursor:help}
+.vertex circle{fill:var(--white);stroke:var(--ink);stroke-width:2;cursor:grab}
+.vertex.dragging circle{cursor:grabbing;fill:#eef2fc;stroke:var(--blue)}
+.vertex text.lab{font-family:"Schibsted Grotesk",sans-serif;font-size:13px;font-weight:500;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:#fbfcfd;stroke-width:5px;stroke-linejoin:round}
+.vertex text.var{font-family:"STIX Two Text",serif;font-style:italic;font-size:14px;fill:var(--ink);pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:5px 9px;border-radius:5px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.tip.on{opacity:1;transform:none}
+.legend{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--graphite);display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.6px solid var(--bridge);vertical-align:middle;margin-right:6px}
+.legend i.n{border-top:2px solid var(--ink)}
+.code{border-left:1px solid var(--rule);display:flex;flex-direction:column;min-width:0}
+.code header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:500}
+.code button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--white);border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.code button:hover{border-color:var(--ink)}
+.code pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.55;padding:14px 16px;overflow:auto;flex:1;max-height:430px;color:#2b3140;white-space:pre}
+.code pre .k{color:var(--blue)}
+.caption{font-size:14.5px;color:var(--graphite);margin-top:12px;max-width:80ch}
+
+/* seções */
+section{padding:96px 0 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:48px}
+.sec-head h2{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.sec-head p{color:var(--graphite);font-size:15px}
+
+.project{display:grid;grid-template-columns:5fr 7fr;gap:48px;padding:0 0 72px;align-items:start}
+.project.flip{grid-template-columns:7fr 5fr}
+.project.flip .media{order:-1}
+.project h3{font-size:28px;font-weight:800;letter-spacing:-.015em;line-height:1.15}
+.project .kind{color:var(--graphite);font-size:15px;margin:6px 0 18px}
+.project p{margin-bottom:14px}
+.project .role{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:18px 0;font-size:16px}
+.stack{font-size:14.5px;color:var(--graphite);margin-top:14px}
+.stack b{color:var(--ink);font-weight:500}
+.actions{display:flex;gap:20px;margin-top:16px;font-weight:500;flex-wrap:wrap}
+.actions .plain{color:var(--graphite);font-weight:400}
+
+.shot{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--white)}
+figure figcaption{font-size:13.5px;color:var(--graphite);margin-top:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mosaic .big{grid-column:1/-1}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:560px}
+.phones img{border-radius:14px;border:1px solid var(--rule)}
+
+.feature{padding-bottom:72px}
+.feature .text{display:grid;grid-template-columns:5fr 7fr;gap:48px;margin-top:28px}
+.numbers{display:flex;gap:40px;margin-top:6px}
+.numbers div{font-size:15px;color:var(--graphite)}
+.numbers strong{display:block;font-size:30px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.duo h3{font-size:22px;font-weight:800;line-height:1.25;margin-bottom:4px}
+.duo .kind{color:var(--graphite);font-size:15px;margin-bottom:12px}
+.ai-apps{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:8px}
+.app-name{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+
+.howi{background:var(--ink);color:#e7eaf0;border-radius:10px;padding:44px 48px;display:grid;grid-template-columns:4fr 8fr;gap:40px}
+.howi h2{font-size:30px;font-weight:800;color:#fff;line-height:1.15}
+.howi p{color:#c3c8d2;margin-bottom:12px}
+
+.timeline{list-style:none;max-width:860px}
+.timeline li{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:18px 0;border-top:1px solid var(--rule)}
+.timeline .when{color:var(--graphite);font-variant-numeric:tabular-nums;font-size:15px;padding-top:2px}
+.timeline strong{display:block;font-weight:700}
+.timeline span.d{color:var(--graphite);font-size:16px}
+
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.skills h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.skills p{color:var(--graphite);font-size:16px}
+
+footer{margin-top:110px;border-top:2px solid var(--ink);padding:40px 0 70px}
+footer .big{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+footer .contacts{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;font-weight:500;font-size:18px}
+footer small{display:block;margin-top:28px;color:var(--graphite);font-size:14px}
+
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .code{border-left:none;border-top:1px solid var(--rule)}
+  .code pre{max-height:240px}
+  .project,.project.flip,.feature .text,.duo,.ai-apps,.howi{grid-template-columns:1fr;gap:28px}
+  .project.flip .media{order:0}
+  .skills{grid-template-columns:1fr 1fr}
+  .howi{padding:32px 26px}
+  .sec-head{flex-direction:column;gap:4px}
+}
+@media (max-width:560px){
+  .top nav{display:none}
+  .board .canvas{min-height:0;overflow-x:auto}
+  .board svg{min-width:640px;height:auto}
+  .timeline li{grid-template-columns:1fr;gap:2px}
+  .skills{grid-template-columns:1fr}
+  .numbers{gap:24px}
+  .legend{position:static;padding:0 16px 12px}
+}
+#apps .project{padding-bottom:48px}
+#apps .project:last-child{padding-bottom:0}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <a class="name" href="#">Welbert Filho</a>
+    <nav aria-label="Seções">
+      <a href="#projetos">Projetos</a>
+      <a href="#pesquisa">Pesquisa</a>
+      <a href="#trajetoria">Trajetória</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <h1>Welbert da Silva Freitas Filho</h1>
+    <p class="intro">Estudo Ciência da Computação e Matemática na UFABC e transformo problemas reais em ferramentas que as pessoas usam.</p>
+    <p class="status"><span class="pulse" aria-hidden="true"></span><span>Agora sou estagiário de pesquisa no LIRA, laboratório de inteligência e robótica da PUC-Rio, pelo programa PAPL (ABC/FAPESP), com deep learning para segmentação semântica em robótica agrícola.</span></p>
+    <p class="links">
+      <a href="https://github.com/welbertfilho9" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/welbert-da-silva-freitas-filho-697075177" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://lattes.cnpq.br/8928767665719793" target="_blank" rel="noopener">Currículo Lattes</a>
+      <a href="mailto:welbertfilho9@gmail.com">welbertfilho9@gmail.com</a>
+    </p>
+
+    <div class="board" aria-label="Grafo interativo dos projetos">
+      <div class="canvas" id="canvas">
+        <svg id="graph" viewBox="0 0 720 430" role="img" aria-label="Grafo em que cada vértice é um projeto e cada aresta liga projetos que têm algo em comum"></svg>
+        <div class="tip" id="tip"></div>
+        <div class="legend"><span><i class="n"></i>o que os projetos têm em comum</span><span><i></i>ponte (removê-la desconecta o grafo)</span></div>
+      </div>
+      <div class="code">
+        <header><span>Código TikZ, ao vivo</span><button type="button" id="copy">Copiar</button></header>
+        <pre id="tikz" aria-live="off"></pre>
+      </div>
+    </div>
+    <p class="caption">Meus projetos, desenhados como um grafo. Arraste os vértices e o código TikZ se atualiza; passe o mouse nas arestas para ver a ligação. As pontes, em laranja, são calculadas com o algoritmo de Tarjan, o mesmo do meu Gerador de Grafos. Clique duas vezes num vértice para ir ao projeto.</p>
+  </header>
+
+  <section id="projetos">
+    <div class="sec-head"><h2>Projetos</h2><p>Cada um começou com um problema concreto.</p></div>
+
+    <article class="feature" id="grafos">
+      <figure>
+        <div class="shot"><video id="demo" src="assets/grafos-demo.mp4" poster="assets/grafos-poster.jpg" muted loop playsinline preload="metadata" aria-label="Demonstração: gerar o grafo completo K5, copiar o código e compilar no Overleaf"></video></div>
+        <figcaption>Gerando o grafo completo K₅, copiando o código e compilando no Overleaf.</figcaption>
+      </figure>
+      <div class="text">
+        <div>
+          <h3 style="font-size:32px;font-weight:800;letter-spacing:-.015em;line-height:1.1">Gerador de Grafos em TikZ</h3>
+          <p class="kind" style="color:var(--graphite);margin-top:6px">Projeto individual, publicado na web</p>
+          <div class="numbers">
+            <div><strong>10–30 min</strong>por figura, à mão</div>
+            <div><strong>&lt; 1 min</strong>com a ferramenta</div>
+          </div>
+        </div>
+        <div class="prose">
+          <p>Na pesquisa em Teoria Topológica de Grafos eu precisava de centenas de figuras em TikZ, e escrever cada uma à mão tomava muito tempo. Criei um editor visual no navegador que gera o código pronto para o LaTeX.</p>
+          <p>Tem geradores de grafos clássicos (completos, ciclos, rodas, hipercubos, produto cartesiano), análise de pontes, vértices de corte e blocos pelo algoritmo de Tarjan, auto-layout, desfazer ilimitado e salvamento em JSON. Hoje é usado por outros pesquisadores e foi apresentado no XVI Simpósio de Iniciação Científica da UFABC.</p>
+          <p class="stack"><b>Feito com</b> JavaScript puro, SVG, Netlify e Supabase.</p>
+          <p class="actions"><a href="https://grafoslatex.netlify.app" target="_blank" rel="noopener">Abrir a ferramenta</a><a href="https://github.com/welbertfilho9/grafos-tikz" target="_blank" rel="noopener">Ver o código</a></p>
+        </div>
+      </div>
+    </article>
+
+    <article class="project" id="corretor">
+      <div>
+        <h3>Corretor Automático de Gabaritos</h3>
+        <p class="kind">Disciplina de Visão Computacional, UFABC</p>
+        <p>Corrigir prova de múltipla escolha à mão é lento e dá margem a erro. O sistema gera uma folha de respostas com QR Code para cada aluno e, a partir de uma foto, corrige a perspectiva, identifica o aluno, lê as marcações, calcula a nota e envia o resultado por e-mail.</p>
+        <p>O núcleo foi feito em menos de um mês e o sistema foi vendido à PlayTechEdu, plataforma educacional onde trabalhei.</p>
+        <p class="stack"><b>Feito com</b> Python, OpenCV, NumPy, QR Code e SMTP.</p>
+        <p class="actions"><a href="https://github.com/welbertfilho9/CorretorGabarito" target="_blank" rel="noopener">Ver o código</a></p>
+      </div>
+      <div class="media pair">
+        <figure><div class="shot"><img src="assets/corretor-foto.jpg" alt="Foto de uma folha de respostas preenchida, com QR Code e nome do aluno" loading="lazy"></div><figcaption>A folha fotografada.</figcaption></figure>
+        <figure><div class="shot"><img src="assets/corretor-correcao.jpg" alt="A mesma folha com as alternativas marcadas detectadas e circuladas em verde" loading="lazy"></div><figcaption>As marcações detectadas.</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="project flip" id="jogos">
+      <div>
+        <h3>Resgate UFABC e outros jogos em OpenGL</h3>
+        <p class="kind">Computação Gráfica, UFABC, em dupla</p>
+        <p>Um jogo 3D em que você dirige um Fusca ou um ônibus pelo campus para resgatar capivaras e fugir de fantasmas. Sem engine nem biblioteca de física: shaders próprios, iluminação Blinn-Phong com faróis que acompanham o carro, texturas, três modos de câmera e colisão 3D pelo Teorema do Eixo Separador.</p>
+        <p>Antes dele vieram um Space Shooter 2D com colisão poligonal e chefe final, e uma cena 2D interativa.</p>
+        <p class="role">Minha parte no 3D: o mapa do campus e o placar; aprimorei a colisão, a câmera e o comportamento dos personagens a partir das primeiras versões do meu colega.</p>
+        <p class="stack"><b>Feito com</b> Python, OpenGL 4.0, GLSL, ModernGL e NumPy.</p>
+        <p class="actions"><span class="plain">Código disponível sob pedido.</span></p>
+      </div>
+      <div class="media mosaic">
+        <figure class="big"><div class="shot"><img src="assets/resgate-3a-pessoa.jpg" alt="Fusca no campus em câmera de terceira pessoa, com prédios, fantasma e placar de vidas" loading="lazy"></div></figure>
+        <div class="shot"><img src="assets/resgate-farol.jpg" alt="Fantasma iluminado pelo cone de luz dos faróis" loading="lazy"></div>
+        <div class="shot"><img src="assets/resgate-cenario.jpg" alt="Vista aérea dos prédios texturizados do campus" loading="lazy"></div>
+        <div class="shot"><img src="assets/shooter.jpg" alt="Space Shooter 2D com nave, inimigos e pontuação" loading="lazy"></div>
+      </div>
+    </article>
+
+    <article class="project" id="sobrou">
+      <div>
+        <h3>Sobrou</h3>
+        <p class="kind">Interação Humano-Computador, UFABC, em grupo de quatro</p>
+        <p>No mercado, muita gente soma os preços de cabeça e só descobre no caixa que passou do orçamento. O Sobrou é um app Android que mostra, a cada item no carrinho, quanto já foi gasto e quanto sobra.</p>
+        <p>Foi pensado para pessoas idosas e com baixa visão: texto até 200%, alto contraste, cores para daltonismo, estado sempre em texto e ícone (nunca só cor), lista por voz com conferência e leitura da tela em voz alta. Funciona sem internet e sem cadastro.</p>
+        <p class="stack"><b>Feito com</b> React Native, Expo, TypeScript e Figma, com testes de lógica e integração contínua.</p>
+        <p class="actions"><a href="https://github.com/welbertfilho9/sobrou" target="_blank" rel="noopener">Ver o código e baixar o APK</a></p>
+      </div>
+      <div class="media phones">
+        <img src="assets/sobrou-compra.jpg" alt="Tela Minha compra com orçamento, gasto e saldo" loading="lazy">
+        <img src="assets/sobrou-voz.jpg" alt="Tela de produtos ditados por voz, para conferir antes de adicionar" loading="lazy">
+        <img src="assets/sobrou-contraste.jpg" alt="Ajustes no tema de alto contraste com texto ampliado" loading="lazy">
+      </div>
+    </article>
+
+    <article class="project flip" id="certificados">
+      <div>
+        <h3>Gerador de Certificados</h3>
+        <p class="kind">Feito para um evento do PET UFABC</p>
+        <p>Depois de organizar uma palestra com o Corpo de Bombeiros, eu precisava emitir e enviar um certificado para cada participante. A ferramenta lê a planilha de inscrições, gera os PDFs personalizados e envia cada um por e-mail.</p>
+        <p>Tem prévia em tempo real, envio de teste para mim mesmo, registro de envios para ninguém receber duas vezes e senhas guardadas fora do código.</p>
+        <p class="stack"><b>Feito com</b> Python, Streamlit, ReportLab, SMTP e pytest.</p>
+        <p class="actions"><a href="https://github.com/welbertfilho9/gerador-certificados" target="_blank" rel="noopener">Ver o código</a></p>
+      </div>
+      <figure class="media"><div class="shot"><img src="assets/certificado.jpg" alt="Exemplo de certificado gerado, com nome, evento, assinaturas e código de verificação" loading="lazy"></div><figcaption>Exemplo com dados fictícios.</figcaption></figure>
+    </article>
+
+    <article class="feature" id="apps">
+      <div class="project" style="padding-bottom:36px">
+        <div>
+          <h3>Apps construídos com IA</h3>
+          <p class="kind">Projetos pessoais para Android</p>
+        </div>
+        <div class="prose">
+          <p>Dois apps que idealizei, testei no uso real e conduzi até ficarem prontos, com o código gerado pelo Claude. Foi assim que aprendi a configurar um back-end no Supabase e a publicar builds automáticos.</p>
+        </div>
+      </div>
+      <div class="project">
+        <div>
+          <h4 class="app-name">Rio a Dois</h4>
+          <p>Um roteiro de viagem que cabe no bolso. Mostra o que fazer agora e a seguir, quanto tempo leva cada trajeto a pé, de ônibus ou de carro, avisa quando um horário está apertado e lembra a hora de sair. Clima, rotas e lugares próximos vêm de APIs públicas.</p>
+          <p class="stack"><b>Feito com</b> React Native, Expo, TypeScript, OpenStreetMap, Open-Meteo e OSRM.</p>
+        </div>
+        <div class="media phones">
+          <img src="assets/rio-hoje.jpg" alt="Tela Hoje com o dia da viagem, a próxima atividade e botões de transporte e Uber" loading="lazy">
+          <img src="assets/rio-roteiro.jpg" alt="Roteiro do dia com atividades, tempos de deslocamento e horário de saída" loading="lazy">
+          <img src="assets/rio-mapa.jpg" alt="Mapa com as paradas do dia numeradas e ligadas por uma linha" loading="lazy">
+        </div>
+      </div>
+      <div class="project flip">
+        <div>
+          <h4 class="app-name">Lista de presentes</h4>
+          <p>Quem dá o presente cadastra as opções e um orçamento convertido em estrelas; quem recebe escolhe deslizando cards, sem ver os preços, e organiza o que mais quer. As respostas ficam num banco de dados online, e cada atualização gera um novo APK automaticamente.</p>
+          <p class="stack"><b>Feito com</b> React, TypeScript, Capacitor, Supabase e GitHub Actions.</p>
+        </div>
+        <div class="media phones">
+          <img src="assets/presentes-cards.jpg" alt="Card de presente para deslizar, com estrelas no topo e botões Agora não, Talvez e Quero" loading="lazy">
+          <img src="assets/presentes-lista.jpg" alt="Lista escolhida em ordem de prioridade, com cores e estrelas restantes" loading="lazy">
+          <img src="assets/presentes-orcamento.jpg" alt="Modo de quem dá o presente: orçamento em reais convertido em estrelas" loading="lazy">
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="pesquisa">
+    <div class="sec-head"><h2>Pesquisa</h2><p>Onde a matemática encontra a computação.</p></div>
+    <div class="duo">
+      <div>
+        <h3>Robótica agrícola e percepção visual</h3>
+        <p class="kind">LIRA, PUC-Rio, pelo PAPL (ABC/FAPESP), dez/2026 a jan/2027, em andamento</p>
+        <p>Comparo modelos de deep learning que segmentam linhas de plantio em cenários simulados no Gazebo, com integração em ROS 2, para preparar a navegação autônoma do robô agrícola Soybot no campo.</p>
+      </div>
+      <div>
+        <h3>Teoria dos Grafos Topológicos</h3>
+        <p class="kind">UFABC, orientação da Profa. Dra. Mariana Rodrigues da Silveira</p>
+        <p>Estudo grafos de Cayley, espaços de recobrimento e representações topológicas, nas fronteiras entre grafos, topologia e álgebra. Foi aqui que nasceu o Gerador de Grafos em TikZ.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="howi">
+      <h2>Como trabalho com IA</h2>
+      <div class="prose">
+        <p>Uso IA generativa todos os dias, com Claude, ChatGPT, Gemini e NotebookLM, para prototipar, depurar, ler documentação e estudar no trajeto até a universidade.</p>
+        <p>A IA acelera o trabalho, mas o problema, as decisões e a validação são meus: testo no uso real, reviso o resultado e respondo pelo que publico. O README de cada projeto conta como a IA foi usada.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="trajetoria">
+    <div class="sec-head"><h2>Trajetória</h2><p>De São Miguel dos Campos, em Alagoas, para a UFABC.</p></div>
+    <ol class="timeline">
+      <li><span class="when">2026 – agora</span><div><strong>Estagiário de pesquisa no LIRA, PUC-Rio</strong><span class="d">Programa Aristides Pacheco Leão, da Academia Brasileira de Ciências com a FAPESP.</span></div></li>
+      <li><span class="when">2025 – agora</span><div><strong>Bolsista do PET UFABC</strong><span class="d">Aulas gratuitas de inglês, preparatório de matemática para o ENEM e ações de primeiros socorros. Trabalho apresentado no ENAPET 2025.</span></div></li>
+      <li><span class="when">2024</span><div><strong>Desenvolvedor e suporte técnico na PlayTechEdu</strong><span class="d">Plataforma educacional de avaliação: partes do sistema, jogos educacionais e análise de resultados.</span></div></li>
+      <li><span class="when">2023 – agora</span><div><strong>Bacharelados na UFABC</strong><span class="d">Ciência da Computação, Matemática e Ciência e Tecnologia, com ingresso por vaga olímpica.</span></div></li>
+      <li><span class="when">2022 – 2023</span><div><strong>Estágio em controle de qualidade na Usina Caeté</strong><span class="d">Análises físico-químicas de águas industriais, açúcar e etanol.</span></div></li>
+      <li><span class="when">2019 – 2023</span><div><strong>Técnico em Química pelo IFAL</strong><span class="d">Pesquisa com bioplástico de amido de batata e participação na fundação de um clube de preparação para olimpíadas.</span></div></li>
+      <li><span class="when">2015 – 2023</span><div><strong>Olimpíadas científicas</strong><span class="d">Mais de 30 premiações, com 12 medalhas de ouro, e quatro anos no PIC-OBMEP do IMPA.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Ferramentas</h2><p>O que já uso em projetos e o que estou estudando agora.</p></div>
+    <div class="skills">
+      <div><h3>Linguagens</h3><p>Python, JavaScript, TypeScript, Java, C, HTML e CSS</p></div>
+      <div><h3>Bibliotecas e plataformas</h3><p>OpenCV, NumPy, React Native, Streamlit, OpenGL e GLSL, Git e GitHub, Netlify, LaTeX, Figma</p></div>
+      <div><h3>Dados</h3><p>Power BI, Excel e Six Sigma (White Belt)</p></div>
+      <div><h3>Estudando agora</h3><p>SQL, APIs REST, deep learning e ROS 2</p></div>
+    </div>
+  </section>
+
+  <footer id="contato">
+    <p class="big">Quer conversar sobre algum projeto?</p>
+    <p class="contacts">
+      <a href="mailto:welbertfilho9@gmail.com">welbertfilho9@gmail.com</a>
+      <a href="https://www.linkedin.com/in/welbert-da-silva-freitas-filho-697075177" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/welbertfilho9" target="_blank" rel="noopener">GitHub</a>
+    </p>
+    <small>Diadema, SP. Português nativo, inglês intermediário.</small>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const V=[
+    {id:"t",x:96,y:120,lab:"Grafos topológicos",to:"pesquisa"},
+    {id:"g",x:236,y:196,lab:"Gerador de Grafos",to:"grafos"},
+    {id:"k",x:380,y:96,lab:"Certificados",to:"certificados"},
+    {id:"c",x:392,y:290,lab:"Corretor",to:"corretor"},
+    {id:"a",x:532,y:120,lab:"Apps com IA",to:"apps"},
+    {id:"s",x:648,y:64,lab:"Sobrou",to:"sobrou"},
+    {id:"r",x:548,y:300,lab:"Robótica agrícola",to:"pesquisa"},
+    {id:"j",x:640,y:216,lab:"Resgate UFABC",to:"jogos"},
+    {id:"p",x:652,y:360,lab:"Space Shooter",to:"jogos"}
+  ];
+  const E=[
+    ["t","g","a pesquisa pediu a ferramenta"],
+    ["g","k","ferramentas para a universidade"],
+    ["k","c","Python e envio por e-mail"],
+    ["c","g","feitos para professores e pesquisadores"],
+    ["c","r","visão computacional"],
+    ["r","j","cenas 3D e simulação"],
+    ["j","p","OpenGL e colisão pelo SAT"],
+    ["k","a","construídos com IA"],
+    ["a","s","React Native e Expo"]
+  ];
+  const NS="http://www.w3.org/2000/svg", svg=document.getElementById("graph"),
+        tip=document.getElementById("tip"), canvas=document.getElementById("canvas"),
+        pre=document.getElementById("tikz");
+  const byId={}; V.forEach((v,i)=>{v.i=i;byId[v.id]=v});
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // pontes por Tarjan
+  function bridges(){
+    const n=V.length, adj=V.map(()=>[]), disc=Array(n).fill(-1), low=Array(n).fill(0), out=new Set(); let time=0;
+    E.forEach((e,k)=>{const a=byId[e[0]].i,b=byId[e[1]].i;adj[a].push([b,k]);adj[b].push([a,k]);});
+    function dfs(u,pe){disc[u]=low[u]=time++;for(const [w,k] of adj[u]){if(k===pe)continue;
+      if(disc[w]<0){dfs(w,k);low[u]=Math.min(low[u],low[w]);if(low[w]>disc[u])out.add(k);}
+      else low[u]=Math.min(low[u],disc[w]);}}
+    for(let i=0;i<n;i++) if(disc[i]<0) dfs(i,-1);
+    return out;
+  }
+  const B=bridges();
+
+  const gE=document.createElementNS(NS,"g"), gV=document.createElementNS(NS,"g");
+  svg.append(gE,gV);
+  const lines=E.map((e,k)=>{
+    const l=document.createElementNS(NS,"line"); l.setAttribute("class","edge"+(B.has(k)?" bridge":""));
+    const h=document.createElementNS(NS,"line"); h.setAttribute("class","edge-hit");
+    h.addEventListener("pointermove",ev=>showTip(ev,e[2]+(B.has(k)?" (ponte)":"")));
+    h.addEventListener("pointerleave",hideTip);
+    gE.append(l,h); return [l,h];
+  });
+  const nodes=V.map((v,i)=>{
+    const g=document.createElementNS(NS,"g"); g.setAttribute("class","vertex"); g.setAttribute("tabindex","0");
+    g.setAttribute("role","link"); g.setAttribute("aria-label",v.lab+": ir para a seção");
+    const c=document.createElementNS(NS,"circle"); c.setAttribute("r","15");
+    const t=document.createElementNS(NS,"text"); t.setAttribute("class","var"); t.setAttribute("text-anchor","middle"); t.setAttribute("dy","5");
+    t.innerHTML="v<tspan font-size='10' dy='3'>"+(i+1)+"</tspan>";
+    const lab=document.createElementNS(NS,"text"); lab.setAttribute("class","lab"); lab.setAttribute("text-anchor","middle"); lab.setAttribute("dy","36"); lab.textContent=v.lab;
+    g.append(c,t,lab); gV.append(g);
+    g.addEventListener("dblclick",()=>go(v)); g.addEventListener("keydown",ev=>{if(ev.key==="Enter")go(v)});
+    drag(g,v); return g;
+  });
+  function go(v){document.getElementById(v.to).scrollIntoView({behavior:reduce?"auto":"smooth"})}
+
+  function render(){
+    E.forEach((e,k)=>{const a=byId[e[0]],b=byId[e[1]];lines[k].forEach(l=>{l.setAttribute("x1",a.x);l.setAttribute("y1",a.y);l.setAttribute("x2",b.x);l.setAttribute("y2",b.y);});});
+    V.forEach((v,i)=>nodes[i].setAttribute("transform","translate("+v.x+","+v.y+")"));
+    tikz();
+  }
+  function tikz(){
+    const f=n=>(n/60).toFixed(2);
+    let s='<span class="k">\\begin</span>{tikzpicture}[\n  every node/.style={draw, circle,\n    minimum size=10pt, inner sep=0pt}]\n';
+    V.forEach((v,i)=>{s+='  <span class="k">\\node</span> (v'+(i+1)+') at ('+f(v.x)+', '+f(430-v.y)+') {};\n'});
+    E.forEach((e,k)=>{s+='  <span class="k">\\draw</span>'+(B.has(k)?'[orange]':'')+' (v'+(byId[e[0]].i+1)+') -- (v'+(byId[e[1]].i+1)+');\n'});
+    s+='<span class="k">\\end</span>{tikzpicture}';
+    pre.innerHTML=s;
+  }
+  function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+  function drag(g,v){
+    let on=false,dx=0,dy=0;
+    g.addEventListener("pointerdown",ev=>{on=true;g.classList.add("dragging");g.setPointerCapture(ev.pointerId);const p=pt(ev);dx=v.x-p.x;dy=v.y-p.y;hideTip();});
+    g.addEventListener("pointermove",ev=>{if(!on)return;const p=pt(ev);v.x=Math.max(20,Math.min(700,p.x+dx));v.y=Math.max(20,Math.min(390,p.y+dy));render();});
+    const end=()=>{on=false;g.classList.remove("dragging")};
+    g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+  }
+  function showTip(ev,txt){const r=canvas.getBoundingClientRect();tip.textContent=txt;tip.style.left=(ev.clientX-r.left+12)+"px";tip.style.top=(ev.clientY-r.top+12)+"px";tip.classList.add("on")}
+  function hideTip(){tip.classList.remove("on")}
+
+  // um único momento de animação: os vértices se acomodam ao carregar
+  const target=V.map(v=>({x:v.x,y:v.y}));
+  if(!reduce){
+    const start=V.map(v=>({x:360+(v.x-360)*0.35,y:215+(v.y-215)*0.35}));
+    const t0=performance.now(),D=900;
+    (function step(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),e=1-Math.pow(1-k,3);
+      V.forEach((v,i)=>{v.x=start[i].x+(target[i].x-start[i].x)*e; v.y=start[i].y+(target[i].y-start[i].y)*e});
+      render(); if(k<1) requestAnimationFrame(step); else {V.forEach((v,i)=>{v.x=target[i].x;v.y=target[i].y});render();}
+    })(t0);
+  } else render();
+
+  document.getElementById("copy").addEventListener("click",function(){
+    navigator.clipboard.writeText(pre.textContent).then(()=>{this.textContent="Copiado";setTimeout(()=>this.textContent="Copiar",1500)});
+  });
+
+  // vídeo: toca sozinho só se a pessoa não pediu menos movimento
+  const vid=document.getElementById("demo");
+  if(reduce){vid.controls=true}else{
+    new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vid.play().catch(()=>{}):vid.pause()),{threshold:.35}).observe(vid);
+  }
+})();
+</script>
+</body>
+</html>
